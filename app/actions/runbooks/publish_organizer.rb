@@ -7,8 +7,7 @@ module Runbooks
         Actions::LoadDraftForPublish,
         Actions::ValidatePublishable,
         Actions::FreezeSnapshots,
-        Actions::PromoteVersion,
-        Actions::ReindexSearch
+        Actions::PromoteVersion
       ])
     end
   end

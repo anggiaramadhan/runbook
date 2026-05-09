@@ -5,8 +5,7 @@ module Runs
     def self.call(runbook:, actor:)
       with(runbook: runbook, actor: actor).reduce([
         Actions::LoadPublishedVersion,
-        Actions::CreateRun,
-        Actions::SeedChecklistFromMarkdown
+        Actions::CreateRun
       ])
     end
   end

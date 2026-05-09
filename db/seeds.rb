@@ -313,13 +313,7 @@ ActiveRecord::Base.transaction do
       end
     end
 
-    ActiveRecord::Base.connection.execute(
-      ActiveRecord::Base.sanitize_sql_array([
-        "INSERT INTO runbook_search (runbook_id, title, summary, body, tags, owner) VALUES (?, ?, ?, ?, ?, ?)",
-        runbook.id, runbook.title, runbook.summary, version.body_markdown,
-        runbook.tags.pluck(:name).join(" "), teams[r[:owner]].name
-      ])
-    )
+    RunbookSearchIndex.upsert(runbook, version: version)
   end
 
   puts "Seeded #{Runbook.count} runbooks, #{Tag.count} tags, #{User.count} users, #{Run.count} runs."

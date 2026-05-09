@@ -6,13 +6,7 @@ module Runbooks
       expects :draft
 
       executed do |ctx|
-        rb = ctx.draft.runbook
-        ctx.draft.update!(
-          title_snapshot: rb.title,
-          summary_snapshot: rb.summary,
-          severity_snapshot: Runbook.severities[rb.severity],
-          body_html: MarkdownRenderer.render(ctx.draft.body_markdown.to_s)
-        )
+        ctx.draft.snapshot_from!(ctx.draft.runbook)
       end
     end
   end
