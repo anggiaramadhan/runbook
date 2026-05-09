@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 class Views::Runbooks::Show < Views::Base
-  def initialize(runbook:, version:, current_user:, popular_tags:, mode: :read, run: nil, related_runbooks: [])
+  def initialize(runbook:, version:, presenter:, current_user:, popular_tags:, mode: :read, run: nil, related_runbooks: [])
     @runbook = runbook
     @version = version
+    @presenter = presenter
     @current_user = current_user
     @popular_tags = popular_tags
     @mode = mode
@@ -23,7 +24,7 @@ class Views::Runbooks::Show < Views::Base
           div(class: "min-w-0") do
             render_header_block
             render_meta_row
-            render Components::RunbookContent.new(@version)
+            render Components::RunbookContent.new(@presenter)
             render Components::LiveChecklist.new(@run) if @run&.status_running?
           end
           aside(class: "pt-1") do

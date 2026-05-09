@@ -9,9 +9,13 @@ class SearchController < ApplicationController
       query: query, severity: severity, tag: tag, owner: owner
     )
 
+    presenters = result.results.map do |row|
+      SearchResultPresenter.new(runbook: row[:runbook], score: row[:score], snippet: row[:snippet])
+    end
+
     render Views::Search::Show.new(
       query: query,
-      results: result.results,
+      results: presenters,
       facets: result.facets,
       current_user: Current.user,
       popular_tags: Tag.popular.limit(20),

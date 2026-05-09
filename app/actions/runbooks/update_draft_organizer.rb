@@ -5,8 +5,7 @@ module Runbooks
     def self.call(runbook:, attrs:, actor:)
       with(runbook: runbook, attrs: attrs, actor: actor).reduce([
         Actions::LoadOrCreateDraft,
-        Actions::ApplyDraftAttributes,
-        Actions::RenderPreviewHtml
+        Actions::ApplyDraftAttributes
       ])
     end
   end

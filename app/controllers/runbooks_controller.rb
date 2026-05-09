@@ -46,6 +46,7 @@ class RunbooksController < ApplicationController
     render Views::Runbooks::Show.new(
       runbook: runbook,
       version: version,
+      presenter: RunbookVersionPresenter.new(version),
       current_user: Current.user,
       popular_tags: Tag.popular.limit(20),
       run: active_run,
@@ -60,6 +61,7 @@ class RunbooksController < ApplicationController
     render Views::Runbooks::Edit.new(
       runbook: runbook,
       draft: result.draft,
+      presenter: RunbookVersionPresenter.new(result.draft),
       current_user: Current.user,
       popular_tags: Tag.popular.limit(20)
     )

@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 class Views::Runbooks::Edit < Views::Base
-  def initialize(runbook:, draft:, current_user:, popular_tags:)
+  def initialize(runbook:, draft:, presenter:, current_user:, popular_tags:)
     @runbook = runbook
     @draft = draft
+    @presenter = presenter
     @current_user = current_user
     @popular_tags = popular_tags
   end
@@ -174,7 +175,7 @@ class Views::Runbooks::Edit < Views::Base
     h1(class: "font-display text-[36px] leading-[1.05] tracking-tight mt-3") { @runbook.title }
     p(class: "mt-2 text-[14px] text-ink-2 leading-relaxed") { @runbook.summary }
     div(class: "mt-5") do
-      raw safe(MarkdownRenderer.render(@draft.body_markdown.to_s))
+      raw safe(@presenter.body_html)
     end
   end
 

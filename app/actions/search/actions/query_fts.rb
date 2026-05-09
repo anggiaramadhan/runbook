@@ -3,6 +3,9 @@ module Search
     class QueryFts
       extend LightService::Action
 
+      MARK_OPEN = SearchResultPresenter::MARKER_OPEN
+      MARK_CLOSE = SearchResultPresenter::MARKER_CLOSE
+
       expects :keywords, :tag_filters, :owner_filters, :severity_filter, :tag, :owner, :severity
       promises :results
 
@@ -25,26 +28,21 @@ module Search
 
         if ctx.keywords.present?
           fts_query = ctx.keywords.split(/\s+/).map { |w| %("#{w.gsub('"', '""')}"*) }.join(" AND ")
-          ids_with_score = ActiveRecord::Base.connection.exec_query(
+          rows = ActiveRecord::Base.connection.exec_query(
             ActiveRecord::Base.sanitize_sql_array([
-              "SELECT runbook_id, bm25(runbook_search) AS score, snippet(runbook_search, 3, '<mark>', '</mark>', '…', 16) AS snippet FROM runbook_search WHERE runbook_search MATCH ? ORDER BY score",
-              fts_query
+              "SELECT runbook_id, bm25(runbook_search) AS score, " \
+              "snippet(runbook_search, 3, ?, ?, '…', 16) AS snippet " \
+              "FROM runbook_search WHERE runbook_search MATCH ? ORDER BY score",
+              MARK_OPEN, MARK_CLOSE, fts_query
             ])
           ).rows
-          score_map = ids_with_score.to_h { |row| [row[0].to_i, {score: row[1], snippet: row[2]}] }
+          score_map = rows.to_h { |row| [row[0].to_i, {score: row[1], snippet: row[2]}] }
           scope = scope.where(id: score_map.keys)
           ranked = scope.to_a.sort_by { |r| score_map[r.id]&.dig(:score) || 999 }
-          ctx.results = ranked.map { |r| {runbook: r, score: score_map[r.id][:score], snippet: score_map[r.id][:snippet], match: snippet_match(r, score_map[r.id][:score])} }
+          ctx.results = ranked.map { |r| {runbook: r, score: score_map[r.id][:score], snippet: score_map[r.id][:snippet]} }
         else
-          ctx.results = scope.recently_updated.to_a.map { |r| {runbook: r, score: nil, snippet: nil, match: nil} }
+          ctx.results = scope.recently_updated.to_a.map { |r| {runbook: r, score: nil, snippet: nil} }
         end
-      end
-
-      def self.snippet_match(_runbook, score)
-        return nil unless score
-        # bm25 returns negative; map to a 0-100 percent for display
-        pct = (100.0 * (1.0 - (score.abs / 10.0))).clamp(50, 99).round
-        "#{pct}% match"
       end
     end
   end

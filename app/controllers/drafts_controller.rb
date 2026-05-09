@@ -7,7 +7,8 @@ class DraftsController < ApplicationController
     respond_to do |format|
       format.turbo_stream do
         preview_html = Components::PreviewPane.new(
-          runbook: runbook, draft: result.draft
+          runbook: runbook,
+          presenter: RunbookVersionPresenter.new(result.draft)
         ).call
         render turbo_stream: turbo_stream.replace("live_preview", preview_html)
       end

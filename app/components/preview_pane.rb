@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 class Components::PreviewPane < Components::Base
-  def initialize(runbook:, draft:)
+  def initialize(runbook:, presenter:)
     @runbook = runbook
-    @draft = draft
+    @presenter = presenter
   end
 
   def view_template
@@ -17,7 +17,7 @@ class Components::PreviewPane < Components::Base
       h1(class: "font-display text-[36px] leading-[1.05] tracking-tight mt-3") { @runbook.title }
       p(class: "mt-2 text-[14px] text-ink-2 leading-relaxed") { @runbook.summary }
       div(class: "mt-5") do
-        raw safe(MarkdownRenderer.render(@draft.body_markdown.to_s))
+        raw safe(@presenter.body_html)
       end
     end
   end
