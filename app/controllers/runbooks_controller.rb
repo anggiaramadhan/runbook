@@ -1,32 +1,15 @@
 class RunbooksController < ApplicationController
   def index
-    @sort = params[:sort].presence || "recent"
-    @view_mode = (params[:view] == "grid") ? :grid : :rows
-
-    scope = Runbook.includes(:owner_team, :tags, current_version: :authored_by)
-      .with_severity(severity_param)
-      .with_tag(tag_param&.id)
-      .owned_by(team_param&.id)
-
-    scope = case @sort
-    when "alpha" then scope.alphabetical
-    when "runs" then scope.most_run
-    when "starred" then scope.starred_first
-    else scope.recently_updated
-    end
-
-    runbooks = scope.to_a
-    popular_tags = Tag.popular.limit(20)
+    filter = Runbooks::IndexFilter.new(params)
+    runbooks = filter.scope.to_a
 
     render Views::Runbooks::Index.new(
       runbooks: runbooks,
+      filter: filter,
       current_user: Current.user,
-      popular_tags: popular_tags,
+      popular_tags: Tag.popular.limit(20),
       total_count: runbooks.size,
-      owner_count: runbooks.map(&:owner_team_id).compact.uniq.size,
-      sort: @sort,
-      view_mode: @view_mode,
-      applied_filters: applied_filters
+      owner_count: runbooks.map(&:owner_team_id).compact.uniq.size
     )
   end
 
@@ -56,7 +39,7 @@ class RunbooksController < ApplicationController
 
   def edit
     runbook = Runbook.find_by!(slug: params[:id])
-    result = Runbooks::UpdateDraftOrganizer.call(runbook: runbook, attrs: {}, actor: Current.user)
+    result = Runbooks::UpdateDraftOrganizer.call(runbook: runbook, actor: Current.user)
 
     render Views::Runbooks::Edit.new(
       runbook: runbook,
@@ -75,48 +58,5 @@ class RunbooksController < ApplicationController
     else
       redirect_to edit_runbook_path(runbook), alert: result.message
     end
-  end
-
-  private
-
-  def severity_param
-    return nil if params[:severity].blank?
-    params[:severity].to_i
-  end
-
-  def tag_param
-    return nil if params[:tag].blank?
-    Tag.find_by(slug: params[:tag])
-  end
-
-  def team_param
-    return nil if params[:owner].blank?
-    Team.find_by(slug: params[:owner])
-  end
-
-  def applied_filters
-    filters = []
-    if (sev = severity_param)
-      filters << {
-        label_prefix: "severity",
-        label: {1 => "Critical", 2 => "High", 3 => "Routine"}[sev],
-        remove_url: helpers.url_for(request.params.except(:severity).merge(only_path: true))
-      }
-    end
-    if (tag = tag_param)
-      filters << {
-        label_prefix: "tag",
-        label: tag.name,
-        remove_url: helpers.url_for(request.params.except(:tag).merge(only_path: true))
-      }
-    end
-    if (team = team_param)
-      filters << {
-        label_prefix: "owner",
-        label: team.name,
-        remove_url: helpers.url_for(request.params.except(:owner).merge(only_path: true))
-      }
-    end
-    filters
   end
 end

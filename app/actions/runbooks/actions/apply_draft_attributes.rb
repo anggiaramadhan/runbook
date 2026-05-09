@@ -3,30 +3,32 @@ module Runbooks
     class ApplyDraftAttributes
       extend LightService::Action
 
-      expects :draft, :attrs
+      expects :draft, :input
 
       executed do |ctx|
-        attrs = ctx.attrs.to_h.symbolize_keys
+        input = ctx.input
+        draft = ctx.draft
 
-        if attrs.key?(:body_markdown)
-          ctx.draft.body_markdown = attrs[:body_markdown]
+        if input.includes?(:body_markdown)
+          draft.body_markdown = input.body_markdown
         end
-        if attrs[:title].present?
-          ctx.draft.title_snapshot = attrs[:title]
-          ctx.draft.runbook.title = attrs[:title]
+        if input.title.present?
+          draft.title_snapshot = input.title
+          draft.runbook.title = input.title
         end
-        if attrs.key?(:summary)
-          ctx.draft.summary_snapshot = attrs[:summary]
-          ctx.draft.runbook.summary = attrs[:summary]
+        if input.includes?(:summary)
+          draft.summary_snapshot = input.summary
+          draft.runbook.summary = input.summary
         end
-        if attrs[:severity].present?
-          ctx.draft.severity_snapshot = Runbook.severities[attrs[:severity].to_s] || attrs[:severity].to_i
-          ctx.draft.runbook.severity = ctx.draft.severity_snapshot
+        if input.severity.present?
+          level = input.severity_level
+          draft.severity_snapshot = level
+          draft.runbook.severity = level
         end
 
-        ctx.draft.autosaved_at = Time.current
-        ctx.draft.save!
-        ctx.draft.runbook.save! if ctx.draft.runbook.changed?
+        draft.autosaved_at = Time.current
+        draft.save!
+        draft.runbook.save! if draft.runbook.changed?
       end
     end
   end

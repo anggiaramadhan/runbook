@@ -1,15 +1,13 @@
 # frozen_string_literal: true
 
 class Views::Runbooks::Index < Views::Base
-  def initialize(runbooks:, current_user:, popular_tags:, total_count:, owner_count:, sort:, applied_filters: [], view_mode: :rows)
+  def initialize(runbooks:, filter:, current_user:, popular_tags:, total_count:, owner_count:)
     @runbooks = runbooks
+    @filter = filter
     @current_user = current_user
     @popular_tags = popular_tags
     @total_count = total_count
     @owner_count = owner_count
-    @sort = sort
-    @applied_filters = applied_filters
-    @view_mode = view_mode
   end
 
   def view_template
@@ -59,26 +57,17 @@ class Views::Runbooks::Index < Views::Base
   def render_sort_button
     div(class: "inline-flex items-center gap-2 h-10 px-4 rounded-full bg-paper-2/60 ring-1 ring-rule-2/50 text-[13px] cursor-pointer") do
       span(class: "text-ink-3") { "Sort" }
-      span(class: "font-medium") { sort_label }
+      span(class: "font-medium") { @filter.sort_label }
       render Components::Icon.new(:chevron_down, size: 14, klass: "text-ink-3")
     end
   end
 
-  def sort_label
-    {
-      "recent" => "Recently updated",
-      "alpha" => "A→Z",
-      "runs" => "Most run",
-      "starred" => "Most starred"
-    }[@sort] || "Recently updated"
-  end
-
   def render_view_toggle
     div(class: "inline-flex items-center h-10 rounded-full bg-paper-2/60 ring-1 ring-rule-2/50 p-1 text-ink-3") do
-      a(href: helpers.root_path(view: :rows), class: "h-8 w-8 grid place-items-center rounded-full #{"bg-paper text-ink shadow-sm" if @view_mode == :rows}") do
+      a(href: helpers.root_path(view: :rows), class: "h-8 w-8 grid place-items-center rounded-full #{"bg-paper text-ink shadow-sm" if @filter.view_mode == :rows}") do
         render Components::Icon.new(:rows, size: 16)
       end
-      a(href: helpers.root_path(view: :grid), class: "h-8 w-8 grid place-items-center rounded-full #{"bg-paper text-ink shadow-sm" if @view_mode == :grid}") do
+      a(href: helpers.root_path(view: :grid), class: "h-8 w-8 grid place-items-center rounded-full #{"bg-paper text-ink shadow-sm" if @filter.view_mode == :grid}") do
         render Components::Icon.new(:grid, size: 16)
       end
     end
@@ -94,23 +83,21 @@ class Views::Runbooks::Index < Views::Base
   def render_filters
     div(class: "mt-7 flex items-center gap-2 flex-wrap") do
       span(class: "text-[10.5px] uppercase tracking-[0.18em] text-ink-3 font-medium mr-2") { "Filtered by" }
-      @applied_filters.each do |f|
-        render_filter_chip(f[:label_prefix], f[:label], f[:remove_url])
-      end
+      @filter.applied_chips.each { |chip| render_filter_chip(chip) }
       a(href: "#", class: "inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-paper-2/40 ring-1 ring-dashed ring-rule-2 text-[12px] text-ink-3 hover:text-ink") do
         render Components::Icon.new(:plus, size: 12)
         plain "Add filter"
       end
-      if @applied_filters.any?
+      if @filter.any_filter?
         a(href: helpers.root_path, class: "ml-auto text-[12px] text-ink-3 hover:text-ink") { "Clear all" }
       end
     end
   end
 
-  def render_filter_chip(prefix, label, remove_url)
-    a(href: remove_url, class: "inline-flex items-center gap-2 h-7 px-3 rounded-full bg-paper-2/70 ring-1 ring-rule-2/60 text-[12px] hover:bg-paper-2") do
-      span(class: "text-ink-3") { "#{prefix} is" }
-      span(class: "font-medium") { label }
+  def render_filter_chip(chip)
+    a(href: helpers.url_for(chip.remove_params), class: "inline-flex items-center gap-2 h-7 px-3 rounded-full bg-paper-2/70 ring-1 ring-rule-2/60 text-[12px] hover:bg-paper-2") do
+      span(class: "text-ink-3") { "#{chip.prefix} is" }
+      span(class: "font-medium") { chip.label }
       raw safe(%(<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" class="text-ink-3 -mr-0.5"><path d="m3 3 6 6M9 3l-6 6"/></svg>))
     end
   end

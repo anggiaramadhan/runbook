@@ -1,8 +1,8 @@
 class DraftsController < ApplicationController
   def update
     runbook = Runbook.find_by!(slug: params[:runbook_id])
-    attrs = params.require(:runbook).permit(:title, :summary, :severity, :body_markdown).to_h
-    result = Runbooks::UpdateDraftOrganizer.call(runbook: runbook, attrs: attrs, actor: Current.user)
+    input = Runbooks::DraftInput.from_params(params)
+    result = Runbooks::UpdateDraftOrganizer.call(runbook: runbook, input: input, actor: Current.user)
 
     respond_to do |format|
       format.turbo_stream do
