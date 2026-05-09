@@ -45,12 +45,12 @@ class Runbook < ApplicationRecord
     current_version || latest_published || versions.order(number: :asc).first
   end
 
+  def severity_object
+    Severity.from(severity.to_sym)
+  end
+
   def severity_label
-    case severity
-    when "critical" then "S1"
-    when "high" then "S2"
-    when "routine" then "S3"
-    end
+    severity_object.label
   end
 
   private

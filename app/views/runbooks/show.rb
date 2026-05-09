@@ -80,16 +80,11 @@ class Views::Runbooks::Show < Views::Base
   end
 
   def render_severity_chip
-    sev = @runbook.severity_label
-    word = case @runbook.severity
-    when "critical" then "CRITICAL"
-    when "high" then "HIGH"
-    when "routine" then "ROUTINE"
-    end
+    sev = @runbook.severity_object
     span(class: "inline-flex items-center gap-1.5 rounded-full bg-[#7A1F1F] text-[#FBF1E8] px-3 h-6 font-mono text-[11px] tracking-wider") do
-      span(class: "font-semibold") { "SEV #{sev[1]}" }
+      span(class: "font-semibold") { "SEV #{sev.level}" }
       span(class: "opacity-60") { "·" }
-      span { word }
+      span { sev.word.upcase }
     end
   end
 

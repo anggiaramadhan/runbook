@@ -121,8 +121,8 @@ class Views::Runbooks::Edit < Views::Base
                 class: "h-7 px-2 rounded-md bg-paper-2/60 ring-1 ring-rule-2/60 text-[12.5px]",
                 data: {editor_target: "input", action: "change->editor#scheduleSave"}
               ) do
-                Runbook::SEVERITIES.each do |key, val|
-                  option(value: key.to_s, selected: @runbook.severity == key.to_s) { "#{val} #{key.to_s.capitalize}" }
+                Severity.all.each do |sev|
+                  option(value: sev.key.to_s, selected: @runbook.severity == sev.key.to_s) { "#{sev.level} #{sev.word}" }
                 end
               end
             end
@@ -168,7 +168,7 @@ class Views::Runbooks::Edit < Views::Base
     div(class: "flex items-center gap-1.5 flex-wrap") do
       @runbook.tags.first(3).each { |t| render Components::TagPill.new(t.name) }
       span(class: "inline-flex items-center gap-1.5 rounded-full bg-[#7A1F1F] text-[#FBF1E8] px-2.5 h-5 font-mono text-[10.5px] tracking-wider") do
-        plain "SEV #{Runbook.severities[@runbook.severity]}"
+        plain "SEV #{@runbook.severity_object.level}"
       end
     end
     h1(class: "font-display text-[36px] leading-[1.05] tracking-tight mt-3") { @runbook.title }
