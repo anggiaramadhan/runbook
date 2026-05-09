@@ -2,10 +2,12 @@ class RunbooksController < ApplicationController
   def index
     filter = Runbooks::IndexFilter.new(params)
     runbooks = filter.scope.to_a
+    owner_data = runbooks.to_h { |r| [r.id, owner_data_for(r)] }
 
     render Views::Runbooks::Index.new(
       runbooks: runbooks,
       filter: filter,
+      owner_data: owner_data,
       current_user: Current.user,
       popular_tags: Tag.popular.limit(20),
       total_count: runbooks.size,
@@ -25,6 +27,7 @@ class RunbooksController < ApplicationController
       .limit(3)
 
     active_run = runbook.runs.where(status: Run.statuses[:running]).order(started_at: :desc).first
+    recent_versions = runbook.versions.where(status: RunbookVersion.statuses[:published]).ordered.limit(3).to_a
 
     render Views::Runbooks::Show.new(
       runbook: runbook,
@@ -32,6 +35,8 @@ class RunbooksController < ApplicationController
       presenter: RunbookVersionPresenter.new(version),
       current_user: Current.user,
       popular_tags: Tag.popular.limit(20),
+      recent_versions: recent_versions,
+      total_versions: runbook.versions.size,
       run: active_run,
       related_runbooks: related
     )
@@ -58,5 +63,15 @@ class RunbooksController < ApplicationController
     else
       redirect_to edit_runbook_path(runbook), alert: result.message
     end
+  end
+
+  private
+
+  def owner_data_for(runbook)
+    team_users = runbook.owner_team&.users.to_a
+    author = runbook.current_version&.authored_by
+    visible = ([author] + team_users).compact.uniq
+    extra = [team_users.size - 1, 0].max
+    {owners: visible, extra: extra}
   end
 end

@@ -1,12 +1,15 @@
 # frozen_string_literal: true
 
 class Views::Search::Show < Views::Base
-  def initialize(query:, results:, facets:, current_user:, popular_tags:, applied_severity: nil, applied_tag: nil, applied_owner: nil)
+  def initialize(query:, results:, facets:, current_user:, popular_tags:, total_runbook_count:, total_tag_count:, taxonomy_tags:, applied_severity: nil, applied_tag: nil, applied_owner: nil)
     @query = query
     @results = results
     @facets = facets
     @current_user = current_user
     @popular_tags = popular_tags
+    @total_runbook_count = total_runbook_count
+    @total_tag_count = total_tag_count
+    @taxonomy_tags = taxonomy_tags
     @applied_severity = applied_severity
     @applied_tag = applied_tag
     @applied_owner = applied_owner
@@ -37,7 +40,7 @@ class Views::Search::Show < Views::Base
       div do
         span { "Discover" }
         span(class: "mx-2 text-rule-2") { "·" }
-        span { "#{Runbook.count} runbooks" }
+        span { "#{@total_runbook_count} runbooks" }
         span(class: "mx-2 text-rule-2") { "·" }
         span { "24 services" }
       end
@@ -183,15 +186,15 @@ class Views::Search::Show < Views::Base
     return if @results.empty?
     div(class: "mt-10 rounded-2xl bg-paper-2/30 ring-1 ring-rule-2/40 p-5") do
       div(class: "flex items-center justify-between") do
-        span(class: "text-[10.5px] uppercase tracking-[0.18em] text-ink-3 font-medium") { "Browse all #{Tag.count} tags" }
+        span(class: "text-[10.5px] uppercase tracking-[0.18em] text-ink-3 font-medium") { "Browse all #{@total_tag_count} tags" }
         a(href: "#", class: "text-[12.5px] text-ink-3 hover:text-ink") { "Edit taxonomy" }
       end
       div(class: "mt-3 flex flex-wrap gap-1.5") do
-        Tag.popular.limit(14).each do |t|
+        @taxonomy_tags.each do |t|
           render Components::TagPill.new(t.name, count: t.runbooks_count, size: :lg, href: helpers.search_path(tag: t.slug))
         end
-        if Tag.count > 14
-          a(href: "#", class: "inline-flex items-center h-7 px-3 rounded-full text-[12px] text-ink-3 hover:text-ink") { "+ #{Tag.count - 14} more" }
+        if @total_tag_count > @taxonomy_tags.size
+          a(href: "#", class: "inline-flex items-center h-7 px-3 rounded-full text-[12px] text-ink-3 hover:text-ink") { "+ #{@total_tag_count - @taxonomy_tags.size} more" }
         end
       end
     end

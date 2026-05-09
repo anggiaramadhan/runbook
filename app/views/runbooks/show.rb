@@ -1,12 +1,14 @@
 # frozen_string_literal: true
 
 class Views::Runbooks::Show < Views::Base
-  def initialize(runbook:, version:, presenter:, current_user:, popular_tags:, mode: :read, run: nil, related_runbooks: [])
+  def initialize(runbook:, version:, presenter:, current_user:, popular_tags:, recent_versions:, total_versions:, mode: :read, run: nil, related_runbooks: [])
     @runbook = runbook
     @version = version
     @presenter = presenter
     @current_user = current_user
     @popular_tags = popular_tags
+    @recent_versions = recent_versions
+    @total_versions = total_versions
     @mode = mode
     @run = run
     @related_runbooks = related_runbooks
@@ -179,14 +181,13 @@ class Views::Runbooks::Show < Views::Base
   end
 
   def render_recent_versions
-    versions = @runbook.versions.where(status: RunbookVersion.statuses[:published]).ordered.limit(3)
     div(class: "mt-6") do
       div(class: "flex items-center justify-between") do
         div(class: "text-[10.5px] uppercase tracking-[0.18em] text-ink-3 font-medium") { "Recent versions" }
-        a(href: "#", class: "text-[11.5px] text-ink-3 hover:text-ink") { "View all #{@runbook.versions.count}" }
+        a(href: "#", class: "text-[11.5px] text-ink-3 hover:text-ink") { "View all #{@total_versions}" }
       end
       ul(class: "mt-3 space-y-3 text-[13px]") do
-        versions.each do |v|
+        @recent_versions.each do |v|
           li(class: "flex items-start gap-3") do
             span(class: "shrink-0 inline-flex items-center justify-center h-6 w-9 rounded-md bg-paper-2 text-ink-2 font-mono text-[11px]") { "v#{v.number}" }
             div(class: "min-w-0") do

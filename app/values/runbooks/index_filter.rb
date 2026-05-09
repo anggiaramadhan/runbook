@@ -16,7 +16,8 @@ module Runbooks
     end
 
     def scope
-      base = Runbook.includes(:owner_team, :tags, current_version: :authored_by)
+      base = Runbook
+        .includes(:tags, {owner_team: :users}, {current_version: :authored_by})
         .with_severity(severity)
         .with_tag(tag&.id)
         .owned_by(team&.id)

@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 class Views::Runbooks::Index < Views::Base
-  def initialize(runbooks:, filter:, current_user:, popular_tags:, total_count:, owner_count:)
+  def initialize(runbooks:, filter:, owner_data:, current_user:, popular_tags:, total_count:, owner_count:)
     @runbooks = runbooks
     @filter = filter
+    @owner_data = owner_data
     @current_user = current_user
     @popular_tags = popular_tags
     @total_count = total_count
@@ -106,7 +107,10 @@ class Views::Runbooks::Index < Views::Base
     div(class: "mt-5 rounded-2xl border border-rule-2/60 bg-card overflow-hidden") do
       render_table_head
       div do
-        @runbooks.each { |r| render Components::RunbookRow.new(r, current_user: @current_user) }
+        @runbooks.each do |r|
+          data = @owner_data[r.id] || {owners: [], extra: 0}
+          render Components::RunbookRow.new(r, owners: data[:owners], extra_owner_count: data[:extra], current_user: @current_user)
+        end
       end
     end
   end

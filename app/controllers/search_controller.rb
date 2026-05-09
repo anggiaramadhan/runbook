@@ -19,6 +19,9 @@ class SearchController < ApplicationController
       facets: result.facets,
       current_user: Current.user,
       popular_tags: Tag.popular.limit(20),
+      total_runbook_count: Runbook.count,
+      total_tag_count: Tag.count,
+      taxonomy_tags: Tag.popular.limit(14),
       applied_severity: severity,
       applied_tag: tag,
       applied_owner: owner

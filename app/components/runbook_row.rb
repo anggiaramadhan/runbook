@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
 class Components::RunbookRow < Components::Base
-  def initialize(runbook, current_user: nil)
+  def initialize(runbook, owners: [], extra_owner_count: 0, current_user: nil)
     @runbook = runbook
+    @owners = owners
+    @extra_owner_count = extra_owner_count
     @current_user = current_user
   end
 
@@ -34,7 +36,7 @@ class Components::RunbookRow < Components::Base
       end
 
       div do
-        render Components::AvatarStack.new(owners, max: 2, extra: extra_owner_count, size: 26)
+        render Components::AvatarStack.new(@owners, max: 2, extra: @extra_owner_count, size: 26)
       end
 
       div(class: "text-[13px]") do
@@ -50,19 +52,11 @@ class Components::RunbookRow < Components::Base
 
   private
 
-  def owners
-    [@runbook.current_version&.authored_by, @runbook.owner_team&.users&.first].compact.uniq
-  end
-
-  def extra_owner_count
-    [@runbook.owner_team&.users&.size.to_i - 1, 0].max
-  end
-
   def updated_in_words
     delta = Time.current - @runbook.updated_at
     case delta
     when 0..3600 then "#{(delta / 60).round}m ago"
-    when 0..(86400) then "#{(delta / 3600).round}h ago"
+    when 0..86400 then "#{(delta / 3600).round}h ago"
     when 0..(86400 * 2) then "Yesterday"
     when 0..(86400 * 7) then "#{(delta / 86400).round}d ago"
     when 0..(86400 * 14) then "Last week"
