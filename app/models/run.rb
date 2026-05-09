@@ -9,8 +9,9 @@ class Run < ApplicationRecord
   scope :latest, -> { order(started_at: :desc) }
 
   def progress
-    total = checklist_items.size
+    total = checklist_items.count
     return 0 if total.zero?
-    (checklist_items.count(&:status_complete?) * 100.0 / total).round
+    completed = checklist_items.where(status: ChecklistItem.statuses[:complete]).count
+    (completed * 100.0 / total).round
   end
 end

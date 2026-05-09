@@ -53,15 +53,7 @@ class Components::RunbookRow < Components::Base
   private
 
   def updated_in_words
-    delta = Time.current - @runbook.updated_at
-    case delta
-    when 0..3600 then "#{(delta / 60).round}m ago"
-    when 0..86400 then "#{(delta / 3600).round}h ago"
-    when 0..(86400 * 2) then "Yesterday"
-    when 0..(86400 * 7) then "#{(delta / 86400).round}d ago"
-    when 0..(86400 * 14) then "Last week"
-    else "#{(delta / 86400 / 7).round}w ago"
-    end
+    RelativeTime.format(@runbook.updated_at)
   end
 
   def version_number

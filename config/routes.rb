@@ -3,7 +3,7 @@ Rails.application.routes.draw do
 
   resources :runbooks, only: [:index, :show, :new, :create, :edit, :update] do
     resource :draft, only: [:update], controller: "drafts"
-    resources :runs, only: [:create, :show]
+    resources :runs, only: [:create]
     member do
       post :publish
     end

@@ -180,8 +180,6 @@ class Views::Runbooks::Edit < Views::Base
   end
 
   def autosave_label
-    return "—" unless @draft.autosaved_at
-    delta = (Time.current - @draft.autosaved_at).round
-    (delta < 60) ? "#{delta}s ago" : "#{(delta / 60).round}m ago"
+    RelativeTime.format(@draft.autosaved_at)
   end
 end

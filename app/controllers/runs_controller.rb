@@ -9,9 +9,4 @@ class RunsController < ApplicationController
       redirect_to runbook_path(runbook), alert: result.message
     end
   end
-
-  def show
-    @run = Run.find(params[:id])
-    redirect_to runbook_path(@run.runbook)
-  end
 end
